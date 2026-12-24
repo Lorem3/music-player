@@ -23,7 +23,7 @@ esac
 
 APP="dist/铃豆.app"
 
-echo "==> 编译 release（$LABEL）"
+echo "==> 编译 release（${LABEL}）"
 swift build -c release "${ARCH_FLAGS[@]}" --product MusicDownloader
 BIN="$(swift build -c release "${ARCH_FLAGS[@]}" --show-bin-path)/MusicDownloader"
 
