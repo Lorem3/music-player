@@ -6,20 +6,16 @@ on:
       - "v*"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
-  build:
-    name: Build macOS ${{ matrix.arch }}
+  release:
+    name: Build and publish
     runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: [arm64, x86_64]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,34 +27,12 @@ jobs:
           swift --version
           uname -m
 
-      - name: Build and package
+      - name: Build arm64 and x86_64
         env:
           VERSION: ${{ github.ref_name }}
-        run: bash scripts/build_app.sh "${{ matrix.arch }}"
-
-      - name: Upload package
-        uses: actions/upload-artifact@v7
-        with:
-          name: macos-${{ matrix.arch }}
-          path: |
-            dist/*.zip
-            dist/*.sha256
-          if-no-files-found: error
-          retention-days: 14
-
-  release:
-    name: Publish GitHub Release
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Download packages
-        uses: actions/download-artifact@v8
-        with:
-          pattern: macos-*
-          path: dist
-          merge-multiple: true
+        run: |
+          bash scripts/build_app.sh arm64
+          bash scripts/build_app.sh x86_64
 
       - name: Create or update release
         env:
