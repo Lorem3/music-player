@@ -1,0 +1,97 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build macOS ${{ matrix.arch }}
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          swift --version
+          uname -m
+
+      - name: Build and package
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: bash scripts/build_app.sh "${{ matrix.arch }}"
+
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-${{ matrix.arch }}
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v8
+        with:
+          pattern: macos-*
+          path: dist
+          merge-multiple: true
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          shopt -s nullglob
+          files=(dist/*.zip dist/*.sha256)
+          if [ "${#files[@]}" -ne 4 ]; then
+            echo "期望 2 个 zip 与 2 个 sha256，实际 ${#files[@]} 个文件" >&2
+            ls -la dist
+            exit 1
+          fi
+
+          cat > /tmp/notes.md <<EOF
+          ## 铃豆 ${version}
+
+          适用于 macOS 14 及以上。安装包为本地临时签名，未经 Apple 公证。
+
+          | 文件 | 机型 |
+          | --- | --- |
+          | \`LingDou-${version}-macOS-arm64.zip\` | Apple Silicon（M 系列） |
+          | \`LingDou-${version}-macOS-x86_64.zip\` | Intel |
+
+          同名 \`.sha256\` 为 SHA-256 校验文件。解压后将「铃豆.app」拖入「应用程序」。若系统提示无法验证开发者，请先核对 SHA-256，再在「系统设置 → 隐私与安全性」中选择「仍要打开」。
+          EOF
+
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "铃豆 ${version}" \
+              --notes-file /tmp/notes.md
+          fi
