@@ -772,6 +772,14 @@ private final class GlobeRenderer {
         encoder.drawPrimitives(type: .point, vertexStart: 0, vertexCount: flagCount)
     }
 
+    private static func landBitIsSet(_ mask: [UInt8], bit: Int) -> Bool {
+        let byteIndex = bit / 8
+        guard mask.indices.contains(byteIndex) else { return false }
+        let shift = UInt8(bit % 8)
+        let flag = mask[byteIndex] & (UInt8(1) << shift)
+        return flag != 0
+    }
+
     private static func makeLandMaskTexture(_ device: MTLDevice) -> MTLTexture? {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r8Unorm,
                                                                   width: landMaskWidth, height: landMaskHeight,
@@ -779,8 +787,10 @@ private final class GlobeRenderer {
         descriptor.usage = .shaderRead
         guard let texture = device.makeTexture(descriptor: descriptor) else { return nil }
         let mask = RadioGlobeGeography.landMask
-        let pixels: [UInt8] = (0..<(landMaskWidth * landMaskHeight)).map { bit in
-            mask.indices.contains(bit / 8) && mask[bit / 8] & (1 << (bit % 8)) != 0 ? 255 : 0
+        let pixelCount = landMaskWidth * landMaskHeight
+        var pixels = [UInt8](repeating: 0, count: pixelCount)
+        for bit in 0..<pixelCount where landBitIsSet(mask, bit: bit) {
+            pixels[bit] = 255
         }
         pixels.withUnsafeBytes { bytes in
             texture.replace(region: MTLRegionMake2D(0, 0, landMaskWidth, landMaskHeight),
@@ -803,7 +813,7 @@ private final class GlobeRenderer {
             let row = min(landMaskHeight - 1, max(0, Int(latitude * 180 / .pi + 90)))
             let col = min(landMaskWidth - 1, max(0, Int(longitude * 180 / .pi + 180)))
             let bit = row * landMaskWidth + col
-            let land = mask.indices.contains(bit / 8) && mask[bit / 8] & (1 << (bit % 8)) != 0
+            let land = landBitIsSet(mask, bit: bit)
             let seed = Float(random(index, salt: 97))
             if land || seed < 0.16 {
                 points.append(SIMD4(Float(cos(latitude) * sin(longitude)), Float(sin(latitude)),
