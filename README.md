@@ -16,13 +16,34 @@
 
 适用于 macOS 14 及以上的 Apple Silicon 和 Intel Mac。FFmpeg 为可选组件。
 
+## 界面预览
+
+### 本地音乐库
+
+按歌手筛选歌曲，点击封面播放。底部播放栏可随时切歌、调整进度和音量。
+
+[![本地音乐库的歌手列表、歌曲封面与播放栏](docs/library.webp)](docs/library.webp)
+
+点击下方截图可查看大图。
+
+| 发现音乐 · 切换音源，试听与下载 | 排行榜 · 同屏浏览多个平台的热门歌曲 |
+| :---: | :---: |
+| [![发现音乐的音源标签与搜索结果](docs/search.webp)](docs/search.webp) | [![按平台分组的排行榜卡片](docs/chart.webp)](docs/chart.webp) |
+| **在线歌单 · 浏览曲目，加入播放队列** | **网络电台 · 在地球上探索各地电台** |
+| [![在线歌单列表与曲目详情](docs/playlist.webp)](docs/playlist.webp) | [![网络电台的地球视图与地区筛选](docs/radio.webp)](docs/radio.webp) |
+
+<details>
+<summary>查看更多界面 · 情景电台与播客订阅（早期版本）</summary>
+
+| 情景电台 | 播客订阅 |
+| :---: | :---: |
+| [![情景电台](docs/scenario.png)](docs/scenario.png) | [![播客订阅](docs/podcast.png)](docs/podcast.png) |
+
+</details>
+
 ## 支持的音源
 
 音乐源覆盖酷我、酷狗、网易云、汽水、咪咕、哔哩哔哩、5sing、街声、Audius、SoundCloud，以及提供开放授权作品的 Jamendo、Free Music Archive、ccMixter、Wikimedia Commons、OpenGameArt 等平台。另有「聚合与视频」组的 YouTube、Apple Music、Spotify 与若干第三方聚合解析站。
-
-<p align="center">
-  <img src="docs/screenshot.png" width="100%" alt="搜索与下载界面">
-</p>
 
 ## 功能
 
@@ -81,16 +102,6 @@
 - 免登录来源：Apple Podcasts、喜马拉雅免费内容，以及通过链接或公开 RSS 订阅的荔枝、懒人听书节目；不提供会员 / 付费内容解锁
 - 播放与续播：单集可在线播放或下载，自动记录进度，下次从上次位置继续；播放条显示节目与单集标题
 - 独立下载：并发 2，支持暂停、继续、重试与移除；文件写入 `~/Music/已下载播客` 并自动写入节目、作者与封面
-
-## 界面预览
-
-| 情景电台 | 排行榜 |
-| --- | --- |
-| ![情景电台](docs/scenario.png) | ![排行榜](docs/chart.png) |
-| **在线歌单** | **本地音乐库** |
-| ![在线歌单](docs/playlist.png) | ![本地音乐库](docs/library.png) |
-| **播客订阅** | **网络电台** |
-| ![播客订阅](docs/podcast.png) | ![网络电台](docs/radio.png) |
 
 ## 支持平台
 
